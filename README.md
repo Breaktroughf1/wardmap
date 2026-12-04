@@ -40,7 +40,7 @@ All images come from the bundled **fictional** demo estate (`make demo`); no rea
 | Channel | Command |
 |---|---|
 | Homebrew (macOS, Linux) | `brew install breaktroughf1/tap/wardmap` |
-| npm | `npx wardmap version` or `npm install -g wardmap` |
+| npm | `npx @breaktroughf1/wardmap version` or `npm install -g @breaktroughf1/wardmap` |
 | PyPI | `uvx wardmap version`, `pipx install wardmap` or `pip install wardmap` |
 | Container | `docker run --rm -v "$PWD:/src:ro" ghcr.io/breaktroughf1/wardmap run --offline --dir /src --repo your-org/your-repo` |
 | Go | `go install github.com/Breaktroughf1/wardmap/cmd/wardmap@latest` |
@@ -69,7 +69,7 @@ gh attestation verify wardmap_X.Y.Z_linux_amd64.tar.gz --repo Breaktroughf1/ward
 See it work in ten seconds on a built-in fictional estate (no token, no clone):
 
 ```bash
-npx wardmap demo                          # or: wardmap demo --format html -o wardmap-demo.html
+npx @breaktroughf1/wardmap demo                          # or: wardmap demo --format html -o wardmap-demo.html
 ```
 
 Scan your own organisation:

@@ -3,9 +3,9 @@
 Runs [Wardmap](https://github.com/Breaktroughf1/wardmap), which maps what one compromised CI credential can reach: GitHub Actions secrets and AWS, Azure and GCP identities via GitHub OIDC. It also hunts for wfx-loot and GhostAction indicators.
 
 ```sh
-npx wardmap local --dir . --repo your-org/your-repo -o snapshot.json
-npx wardmap scan -s snapshot.json
-npx wardmap hunt -s snapshot.json
+npx @breaktroughf1/wardmap local --dir . --repo your-org/your-repo -o snapshot.json
+npx @breaktroughf1/wardmap scan -s snapshot.json
+npx @breaktroughf1/wardmap hunt -s snapshot.json
 ```
 
 This package contains no binary and no install scripts. On first run it downloads the Wardmap release archive for your platform from GitHub, checks it against the SHA-256 baked into this package (copied from the release's Sigstore-verified `checksums.txt` when the package was built in CI, and published with npm provenance), extracts only the `wardmap` binary into your user cache, and re-checks the binary's hash on every run. A mismatch stops it before anything runs.

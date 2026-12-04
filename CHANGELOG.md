@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- The npm package is published as `@breaktroughf1/wardmap` under the Breaktroughf1 npm organization (`npx @breaktroughf1/wardmap`). The command it installs is still `wardmap`; the PyPI, Homebrew, Go and container names are unchanged.
+
 ## v1.1.0 — 2026-11-27
 
 - Built with Go 1.27.4. Go 1.24.7, used before, has standard-library vulnerabilities (net/http, crypto/tls, crypto/x509, html/template) that govulncheck reports as reachable. CI now runs govulncheck on every change.

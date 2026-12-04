@@ -90,7 +90,7 @@ jobs:
         env:
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          mkdir t && tar -xzf out/npm/wardmap-*.tgz -C t
+          mkdir t && tar -xzf out/npm/breaktroughf1-wardmap-*.tgz -C t
           out="$(node t/package/bin/wardmap.js version)"
           echo "$out"; test "$out" = "wardmap v${VERSION}"
       - name: PyPI package runs the verified binary
@@ -110,7 +110,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: npm
-      url: https://www.npmjs.com/package/wardmap
+      url: https://www.npmjs.com/package/@breaktroughf1/wardmap
     permissions:
       contents: read
       id-token: write   # npm trusted publishing (OIDC); provenance is automatic
@@ -128,10 +128,10 @@ jobs:
       - name: Publish (skipped when this version is already on npm)
         shell: bash
         run: |
-          tgz=$(ls out/npm/wardmap-*.tgz)
-          version=${tgz##*/wardmap-}; version=${version%.tgz}
-          if npm view "wardmap@${version}" version >/dev/null 2>&1; then
-            echo "::notice::wardmap@${version} is already on npm; nothing to publish"
+          tgz=$(ls out/npm/breaktroughf1-wardmap-*.tgz)
+          version=${tgz##*/breaktroughf1-wardmap-}; version=${version%.tgz}
+          if npm view "@breaktroughf1/wardmap@${version}" version >/dev/null 2>&1; then
+            echo "::notice::@breaktroughf1/wardmap@${version} is already on npm; nothing to publish"
             exit 0
           fi
           npm publish "$tgz" --access public

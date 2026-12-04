@@ -1,5 +1,5 @@
 {
-  "name": "wardmap",
+  "name": "@breaktroughf1/wardmap",
   "version": "0.0.0",
   "description": "Map what one compromised CI credential can reach: GitHub Actions secrets and AWS, Azure and GCP roles via OIDC (installs the signed Wardmap binary)",
   "keywords": [

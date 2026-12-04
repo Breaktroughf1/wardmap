@@ -12,7 +12,7 @@ Wardmap flags environments without reviewers (WM007) for good reason. A publishi
 
 ## 2. npm trusted publisher (npmjs.com)
 
-The package name `wardmap` is free on npm. Configure trusted publishing on npmjs.com the same way as for `lockward`:
+The npm package is `@breaktroughf1/wardmap`, in the Breaktroughf1 npm organization. Configure trusted publishing on npmjs.com the same way as for `lockward`:
 - Organization or user: `Breaktroughf1`
 - Repository: `wardmap`
 - Workflow filename: `packages.yml`
@@ -21,7 +21,7 @@ The package name `wardmap` is free on npm. Configure trusted publishing on npmjs
 If npm only lets you add a trusted publisher to a package that already exists, do the first publish by hand:
 1. Run Actions → packages → Run workflow, with tag `v1.1.0` and publish unticked.
 2. Download the `packages` artifact.
-3. Run `npm publish wardmap-1.1.0.tgz --access public` once.
+3. Run `npm publish breaktroughf1-wardmap-1.1.0.tgz --access public` once.
 4. Add the trusted publisher.
 
 ## 3. PyPI pending publisher (pypi.org → Your projects → Publishing)
