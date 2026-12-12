@@ -57,6 +57,7 @@ Usage:
   wardmap rotate-plan -s snapshot.json [--repo OWNER/NAME...] [--format md|json]
   wardmap run       [--offline --dir .] (collect or local + import + scan in one step)
   wardmap demo      [--format md|html] [-o FILE]   run on a built-in fictional estate (no token, no clone)
+  wardmap completion <bash|zsh|fish|powershell>   print a shell completion script
   wardmap rules | version
 
 Authentication: WARDMAP_GITHUB_TOKEN, GITHUB_TOKEN or GH_TOKEN (read-only).
@@ -148,6 +149,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) (int, err
 		return 0, nil
 	case "demo":
 		return runDemo(args[1:], stdout, stderr)
+	case "completion":
+		return runCompletion(args[1:], stdout, stderr)
 	case "rules":
 		for _, r := range report.Rules {
 			fmt.Fprintf(stdout, "%s  %-42s %s\n", r.ID, r.Name, r.Short)
