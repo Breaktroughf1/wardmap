@@ -110,8 +110,32 @@ No token at all? `wardmap local --dir .` scans the workflows in a checkout.
 | `hunt` | Match versioned IOC packs; run-number gaps; OIDC sessions from deleted branches; trust rewrites and backdoor credentials in CloudTrail and Entra audit logs |
 | `rotate-plan` | Ordered runbook: persistence → cloud trust → registries → GitHub → cloud keys → app secrets |
 | `run` | `collect`/`local` + `import` + `scan` in one step (used by the Action) |
+| `completion` | Print a shell completion script (`bash`, `zsh`, `fish` or `powershell`) to stdout |
 
 Exit codes: `0` ok, `1` threshold exceeded or new reach since baseline, `2` error.
+
+## Shell completion
+
+`wardmap completion <shell>` prints a completion script for `bash`, `zsh`, `fish` or `powershell` to stdout. The script is generated from wardmap's own command list and flag definitions, so it stays in step with the commands it completes.
+
+```bash
+# bash: current session (add the line to ~/.bashrc to keep it)
+source <(wardmap completion bash)
+
+# zsh: install into a directory on $fpath, before compinit runs
+mkdir -p ~/.zsh/completions
+wardmap completion zsh > ~/.zsh/completions/_wardmap
+# then, in ~/.zshrc before `compinit`:
+#   fpath=(~/.zsh/completions $fpath)
+
+# fish
+wardmap completion fish > ~/.config/fish/completions/wardmap.fish
+
+# PowerShell: current session
+wardmap completion powershell | Invoke-Expression
+# or append it to $PROFILE and restart PowerShell to keep it between sessions:
+wardmap completion powershell >> $PROFILE
+```
 
 ## GitHub Action
 
