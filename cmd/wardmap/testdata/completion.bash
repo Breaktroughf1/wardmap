@@ -95,16 +95,24 @@ _wardmap() {
 
     if [[ -n "$value_kind" ]]; then
         local value_cur="$cur"
-        if [[ "$cur" == *=* && "$cur" != "=" && "$prev" != "=" ]]; then
+        if [[ "$cur" == *=* && "$prev" != "=" ]]; then
             value_cur="${cur#*=}"
         fi
         # shellcheck disable=SC2207
         case "$value_kind" in
             enum) COMPREPLY=( $(compgen -W "$value_words" -- "$value_cur") ) ;;
-            file) mapfile -t _comp_file < <(compgen -f -- "$value_cur") ; COMPREPLY=( "${_comp_file[@]}" ) ;;
-            dir) mapfile -t _comp_dir < <(compgen -d -- "$value_cur") ; COMPREPLY=( "${_comp_dir[@]}" ) ;;
+            file)
+                COMPREPLY=()
+                local _f
+                while IFS= read -r _f; do COMPREPLY+=("$_f"); done < <(compgen -f -- "$value_cur")
+                ;;
+            dir)
+                COMPREPLY=()
+                local _d
+                while IFS= read -r _d; do COMPREPLY+=("$_d"); done < <(compgen -d -- "$value_cur")
+                ;;
         esac
-        if [[ "$cur" == *=* && "$prev" != "=" ]]; then
+        if [[ "$cur" == *=* && "$cur" != "=" && "$prev" != "=" ]]; then
             local value_prefix="${cur%%=*}="
             local i
             for i in "${!COMPREPLY[@]}"; do

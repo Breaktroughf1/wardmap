@@ -287,13 +287,15 @@ Register-ArgumentCompleter -CommandName 'wardmap' -ScriptBlock {
             }
             if ($entry.Kind -eq 'file') {
                 Get-ChildItem -Path "$valueWord*" -ErrorAction SilentlyContinue | Sort-Object Name | ForEach-Object {
-                    & $newResult ($flagPrefix + "$_.FullName") $_.Name 'ParameterValue' $_.FullName
+                    $full = $_.FullName
+                    & $newResult ($flagPrefix + $full) $_.Name 'ParameterValue' $full
                 }
                 return
             }
             if ($entry.Kind -eq 'dir') {
                 Get-ChildItem -Directory -Path "$valueWord*" -ErrorAction SilentlyContinue | Sort-Object Name | ForEach-Object {
-                    & $newResult ($flagPrefix + "$_.FullName") $_.Name 'ParameterValue' $_.FullName
+                    $full = $_.FullName
+                    & $newResult ($flagPrefix + $full) $_.Name 'ParameterValue' $full
                 }
                 return
             }
