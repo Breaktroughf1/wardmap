@@ -23,128 +23,128 @@ complete -c wardmap -n '__fish_seen_subcommand_from completion' -f -a 'bash' -d 
 complete -c wardmap -n '__fish_seen_subcommand_from completion' -f -a 'zsh' -d 'zsh completion script'
 complete -c wardmap -n '__fish_seen_subcommand_from completion' -f -a 'fish' -d 'fish completion script'
 complete -c wardmap -n '__fish_seen_subcommand_from completion' -f -a 'powershell' -d 'powershell completion script'
-complete -c wardmap -n '__fish_seen_subcommand_from collect import local baseline' -f -s h -l help -d 'show help'
-complete -c wardmap -n '__fish_seen_subcommand_from collect import local baseline' -l aws -d 'AWS roles export (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from collect import local baseline' -l azure -d 'Azure federated credentials export, [APPID=]FILE (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from collect import local baseline' -l azure-audit -d 'Entra ID directory audit export (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from collect import local baseline' -l baseline -d 'baseline file: only new findings/reach count towards --fail-on, and new reach fails' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from collect import local baseline' -l cloudtrail -d 'CloudTrail export (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from collect import local baseline' -l dir -d 'repository checkout for local' -r -f -a '(__fish_complete_directories)'
-complete -c wardmap -n '__fish_seen_subcommand_from collect import local baseline' -l fail-on -d 'exit 1 if a finding (or hunt hit) at or above this severity exists' -x -a 'none info low medium high critical'
-complete -c wardmap -n '__fish_seen_subcommand_from collect import local baseline' -l fail-on-gaps -d 'scan: exit 1 when any data could not be collected (use with live scans in CI)' -f
-complete -c wardmap -n '__fish_seen_subcommand_from collect import local baseline' -l format -d 'output format' -x
-complete -c wardmap -n '__fish_seen_subcommand_from collect import local baseline' -l gcp -d 'GCP providers export (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from collect import local baseline' -l hunt -d 'also collect PRs, commits and runs for hunting' -f
-complete -c wardmap -n '__fish_seen_subcommand_from collect import local baseline' -l iocs -d 'directory of extra or replacement IOC packs' -r -f -a '(__fish_complete_directories)'
-complete -c wardmap -n '__fish_seen_subcommand_from collect import local baseline' -l max-commit-files -d 'hunt: commits per repository whose changed-file lists are fetched' -x
-complete -c wardmap -n '__fish_seen_subcommand_from collect import local baseline' -s o -d 'output file (default stdout, or wardmap-snapshot.json for collect)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from collect import local baseline' -l offline -d 'run: scan workflows from --dir instead of calling the GitHub API' -f
-complete -c wardmap -n '__fish_seen_subcommand_from collect import local baseline' -l org -d 'GitHub organisation or user to collect' -x
-complete -c wardmap -n '__fish_seen_subcommand_from collect import local baseline' -l quiet -d 'suppress progress output' -f
-complete -c wardmap -n '__fish_seen_subcommand_from collect import local baseline' -l repo -d 'repository OWNER/NAME (repeatable)' -x
-complete -c wardmap -n '__fish_seen_subcommand_from collect import local baseline' -l repo-relative -d 'emit SARIF paths relative to this repository (OWNER/NAME)' -x
-complete -c wardmap -n '__fish_seen_subcommand_from collect import local baseline' -s s -d 'snapshot file' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from collect import local baseline' -l since -d 'hunting look-back (e.g. 45d, 2026-11-01)' -x
-complete -c wardmap -n '__fish_seen_subcommand_from collect import local baseline' -l snapshot -d 'snapshot file' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from collect import local baseline' -l stale-days -d 'secret age that triggers WM010' -x
-complete -c wardmap -n '__fish_seen_subcommand_from collect import local baseline' -l terraform -d 'terraform show -json output (plan or state) with IAM roles, Entra credentials or GCP providers (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from scan check run' -f -s h -l help -d 'show help'
-complete -c wardmap -n '__fish_seen_subcommand_from scan check run' -l aws -d 'AWS roles export (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from scan check run' -l azure -d 'Azure federated credentials export, [APPID=]FILE (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from scan check run' -l azure-audit -d 'Entra ID directory audit export (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from scan check run' -l baseline -d 'baseline file: only new findings/reach count towards --fail-on, and new reach fails' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from scan check run' -l cloudtrail -d 'CloudTrail export (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from scan check run' -l dir -d 'repository checkout for local' -r -f -a '(__fish_complete_directories)'
-complete -c wardmap -n '__fish_seen_subcommand_from scan check run' -l fail-on -d 'exit 1 if a finding (or hunt hit) at or above this severity exists' -x -a 'none info low medium high critical'
-complete -c wardmap -n '__fish_seen_subcommand_from scan check run' -l fail-on-gaps -d 'scan: exit 1 when any data could not be collected (use with live scans in CI)' -f
-complete -c wardmap -n '__fish_seen_subcommand_from scan check run' -l format -d 'output format' -x -a 'md markdown json sarif html mermaid dot'
-complete -c wardmap -n '__fish_seen_subcommand_from scan check run' -l gcp -d 'GCP providers export (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from scan check run' -l hunt -d 'also collect PRs, commits and runs for hunting' -f
-complete -c wardmap -n '__fish_seen_subcommand_from scan check run' -l iocs -d 'directory of extra or replacement IOC packs' -r -f -a '(__fish_complete_directories)'
-complete -c wardmap -n '__fish_seen_subcommand_from scan check run' -l max-commit-files -d 'hunt: commits per repository whose changed-file lists are fetched' -x
-complete -c wardmap -n '__fish_seen_subcommand_from scan check run' -s o -d 'output file (default stdout, or wardmap-snapshot.json for collect)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from scan check run' -l offline -d 'run: scan workflows from --dir instead of calling the GitHub API' -f
-complete -c wardmap -n '__fish_seen_subcommand_from scan check run' -l org -d 'GitHub organisation or user to collect' -x
-complete -c wardmap -n '__fish_seen_subcommand_from scan check run' -l quiet -d 'suppress progress output' -f
-complete -c wardmap -n '__fish_seen_subcommand_from scan check run' -l repo -d 'repository OWNER/NAME (repeatable)' -x
-complete -c wardmap -n '__fish_seen_subcommand_from scan check run' -l repo-relative -d 'emit SARIF paths relative to this repository (OWNER/NAME)' -x
-complete -c wardmap -n '__fish_seen_subcommand_from scan check run' -s s -d 'snapshot file' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from scan check run' -l since -d 'hunting look-back (e.g. 45d, 2026-11-01)' -x
-complete -c wardmap -n '__fish_seen_subcommand_from scan check run' -l snapshot -d 'snapshot file' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from scan check run' -l stale-days -d 'secret age that triggers WM010' -x
-complete -c wardmap -n '__fish_seen_subcommand_from scan check run' -l terraform -d 'terraform show -json output (plan or state) with IAM roles, Entra credentials or GCP providers (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from reach rotate-plan' -f -s h -l help -d 'show help'
-complete -c wardmap -n '__fish_seen_subcommand_from reach rotate-plan' -l aws -d 'AWS roles export (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from reach rotate-plan' -l azure -d 'Azure federated credentials export, [APPID=]FILE (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from reach rotate-plan' -l azure-audit -d 'Entra ID directory audit export (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from reach rotate-plan' -l baseline -d 'baseline file: only new findings/reach count towards --fail-on, and new reach fails' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from reach rotate-plan' -l cloudtrail -d 'CloudTrail export (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from reach rotate-plan' -l dir -d 'repository checkout for local' -r -f -a '(__fish_complete_directories)'
-complete -c wardmap -n '__fish_seen_subcommand_from reach rotate-plan' -l fail-on -d 'exit 1 if a finding (or hunt hit) at or above this severity exists' -x -a 'none info low medium high critical'
-complete -c wardmap -n '__fish_seen_subcommand_from reach rotate-plan' -l fail-on-gaps -d 'scan: exit 1 when any data could not be collected (use with live scans in CI)' -f
-complete -c wardmap -n '__fish_seen_subcommand_from reach rotate-plan' -l format -d 'output format' -x -a 'md json'
-complete -c wardmap -n '__fish_seen_subcommand_from reach rotate-plan' -l gcp -d 'GCP providers export (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from reach rotate-plan' -l hunt -d 'also collect PRs, commits and runs for hunting' -f
-complete -c wardmap -n '__fish_seen_subcommand_from reach rotate-plan' -l iocs -d 'directory of extra or replacement IOC packs' -r -f -a '(__fish_complete_directories)'
-complete -c wardmap -n '__fish_seen_subcommand_from reach rotate-plan' -l max-commit-files -d 'hunt: commits per repository whose changed-file lists are fetched' -x
-complete -c wardmap -n '__fish_seen_subcommand_from reach rotate-plan' -s o -d 'output file (default stdout, or wardmap-snapshot.json for collect)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from reach rotate-plan' -l offline -d 'run: scan workflows from --dir instead of calling the GitHub API' -f
-complete -c wardmap -n '__fish_seen_subcommand_from reach rotate-plan' -l org -d 'GitHub organisation or user to collect' -x
-complete -c wardmap -n '__fish_seen_subcommand_from reach rotate-plan' -l quiet -d 'suppress progress output' -f
-complete -c wardmap -n '__fish_seen_subcommand_from reach rotate-plan' -l repo -d 'repository OWNER/NAME (repeatable)' -x
-complete -c wardmap -n '__fish_seen_subcommand_from reach rotate-plan' -l repo-relative -d 'emit SARIF paths relative to this repository (OWNER/NAME)' -x
-complete -c wardmap -n '__fish_seen_subcommand_from reach rotate-plan' -s s -d 'snapshot file' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from reach rotate-plan' -l since -d 'hunting look-back (e.g. 45d, 2026-11-01)' -x
-complete -c wardmap -n '__fish_seen_subcommand_from reach rotate-plan' -l snapshot -d 'snapshot file' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from reach rotate-plan' -l stale-days -d 'secret age that triggers WM010' -x
-complete -c wardmap -n '__fish_seen_subcommand_from reach rotate-plan' -l terraform -d 'terraform show -json output (plan or state) with IAM roles, Entra credentials or GCP providers (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from hunt' -f -s h -l help -d 'show help'
-complete -c wardmap -n '__fish_seen_subcommand_from hunt' -l aws -d 'AWS roles export (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from hunt' -l azure -d 'Azure federated credentials export, [APPID=]FILE (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from hunt' -l azure-audit -d 'Entra ID directory audit export (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from hunt' -l baseline -d 'baseline file: only new findings/reach count towards --fail-on, and new reach fails' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from hunt' -l cloudtrail -d 'CloudTrail export (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from hunt' -l dir -d 'repository checkout for local' -r -f -a '(__fish_complete_directories)'
-complete -c wardmap -n '__fish_seen_subcommand_from hunt' -l fail-on -d 'exit 1 if a finding (or hunt hit) at or above this severity exists' -x -a 'none low medium high'
-complete -c wardmap -n '__fish_seen_subcommand_from hunt' -l fail-on-gaps -d 'scan: exit 1 when any data could not be collected (use with live scans in CI)' -f
-complete -c wardmap -n '__fish_seen_subcommand_from hunt' -l format -d 'output format' -x -a 'md json'
-complete -c wardmap -n '__fish_seen_subcommand_from hunt' -l gcp -d 'GCP providers export (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from hunt' -l hunt -d 'also collect PRs, commits and runs for hunting' -f
-complete -c wardmap -n '__fish_seen_subcommand_from hunt' -l iocs -d 'directory of extra or replacement IOC packs' -r -f -a '(__fish_complete_directories)'
-complete -c wardmap -n '__fish_seen_subcommand_from hunt' -l max-commit-files -d 'hunt: commits per repository whose changed-file lists are fetched' -x
-complete -c wardmap -n '__fish_seen_subcommand_from hunt' -s o -d 'output file (default stdout, or wardmap-snapshot.json for collect)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from hunt' -l offline -d 'run: scan workflows from --dir instead of calling the GitHub API' -f
-complete -c wardmap -n '__fish_seen_subcommand_from hunt' -l org -d 'GitHub organisation or user to collect' -x
-complete -c wardmap -n '__fish_seen_subcommand_from hunt' -l quiet -d 'suppress progress output' -f
-complete -c wardmap -n '__fish_seen_subcommand_from hunt' -l repo -d 'repository OWNER/NAME (repeatable)' -x
-complete -c wardmap -n '__fish_seen_subcommand_from hunt' -l repo-relative -d 'emit SARIF paths relative to this repository (OWNER/NAME)' -x
-complete -c wardmap -n '__fish_seen_subcommand_from hunt' -s s -d 'snapshot file' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from hunt' -l since -d 'hunting look-back (e.g. 45d, 2026-11-01)' -x
-complete -c wardmap -n '__fish_seen_subcommand_from hunt' -l snapshot -d 'snapshot file' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from hunt' -l stale-days -d 'secret age that triggers WM010' -x
-complete -c wardmap -n '__fish_seen_subcommand_from hunt' -l terraform -d 'terraform show -json output (plan or state) with IAM roles, Entra credentials or GCP providers (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from demo' -f -s h -l help -d 'show help'
-complete -c wardmap -n '__fish_seen_subcommand_from demo' -l aws -d 'AWS roles export (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from demo' -l azure -d 'Azure federated credentials export, [APPID=]FILE (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from demo' -l azure-audit -d 'Entra ID directory audit export (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from demo' -l baseline -d 'baseline file: only new findings/reach count towards --fail-on, and new reach fails' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from demo' -l cloudtrail -d 'CloudTrail export (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from demo' -l dir -d 'repository checkout for local' -r -f -a '(__fish_complete_directories)'
-complete -c wardmap -n '__fish_seen_subcommand_from demo' -l fail-on -d 'exit 1 if a finding (or hunt hit) at or above this severity exists' -x -a 'none info low medium high critical'
-complete -c wardmap -n '__fish_seen_subcommand_from demo' -l fail-on-gaps -d 'scan: exit 1 when any data could not be collected (use with live scans in CI)' -f
-complete -c wardmap -n '__fish_seen_subcommand_from demo' -l format -d 'output format' -x -a 'md html'
-complete -c wardmap -n '__fish_seen_subcommand_from demo' -l gcp -d 'GCP providers export (repeatable)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from demo' -l hunt -d 'also collect PRs, commits and runs for hunting' -f
-complete -c wardmap -n '__fish_seen_subcommand_from demo' -l iocs -d 'directory of extra or replacement IOC packs' -r -f -a '(__fish_complete_directories)'
-complete -c wardmap -n '__fish_seen_subcommand_from demo' -l max-commit-files -d 'hunt: commits per repository whose changed-file lists are fetched' -x
-complete -c wardmap -n '__fish_seen_subcommand_from demo' -s o -d 'output file (default stdout, or wardmap-snapshot.json for collect)' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from demo' -l offline -d 'run: scan workflows from --dir instead of calling the GitHub API' -f
-complete -c wardmap -n '__fish_seen_subcommand_from demo' -l org -d 'GitHub organisation or user to collect' -x
-complete -c wardmap -n '__fish_seen_subcommand_from demo' -l quiet -d 'suppress progress output' -f
-complete -c wardmap -n '__fish_seen_subcommand_from demo' -l repo -d 'repository OWNER/NAME (repeatable)' -x
-complete -c wardmap -n '__fish_seen_subcommand_from demo' -l repo-relative -d 'emit SARIF paths relative to this repository (OWNER/NAME)' -x
-complete -c wardmap -n '__fish_seen_subcommand_from demo' -s s -d 'snapshot file' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from demo' -l since -d 'hunting look-back (e.g. 45d, 2026-11-01)' -x
-complete -c wardmap -n '__fish_seen_subcommand_from demo' -l snapshot -d 'snapshot file' -r -F
-complete -c wardmap -n '__fish_seen_subcommand_from demo' -l stale-days -d 'secret age that triggers WM010' -x
-complete -c wardmap -n '__fish_seen_subcommand_from demo' -l terraform -d 'terraform show -json output (plan or state) with IAM roles, Entra credentials or GCP providers (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -f -s h -l help -d 'show help'
+complete -c wardmap -n '__fish_use_subcommand' -l aws -d 'AWS roles export (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l azure -d 'Azure federated credentials export, [APPID=]FILE (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l azure-audit -d 'Entra ID directory audit export (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l baseline -d 'baseline file: only new findings/reach count towards --fail-on, and new reach fails' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l cloudtrail -d 'CloudTrail export (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l dir -d 'repository checkout for local' -r -f -a '(__fish_complete_directories)'
+complete -c wardmap -n '__fish_use_subcommand' -l fail-on -d 'exit 1 if a finding (or hunt hit) at or above this severity exists' -x -a 'none info low medium high critical'
+complete -c wardmap -n '__fish_use_subcommand' -l fail-on-gaps -d 'scan: exit 1 when any data could not be collected (use with live scans in CI)' -f
+complete -c wardmap -n '__fish_use_subcommand' -l format -d 'output format' -x
+complete -c wardmap -n '__fish_use_subcommand' -l gcp -d 'GCP providers export (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l hunt -d 'also collect PRs, commits and runs for hunting' -f
+complete -c wardmap -n '__fish_use_subcommand' -l iocs -d 'directory of extra or replacement IOC packs' -r -f -a '(__fish_complete_directories)'
+complete -c wardmap -n '__fish_use_subcommand' -l max-commit-files -d 'hunt: commits per repository whose changed-file lists are fetched' -x
+complete -c wardmap -n '__fish_use_subcommand' -s o -d 'output file (default stdout, or wardmap-snapshot.json for collect)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l offline -d 'run: scan workflows from --dir instead of calling the GitHub API' -f
+complete -c wardmap -n '__fish_use_subcommand' -l org -d 'GitHub organisation or user to collect' -x
+complete -c wardmap -n '__fish_use_subcommand' -l quiet -d 'suppress progress output' -f
+complete -c wardmap -n '__fish_use_subcommand' -l repo -d 'repository OWNER/NAME (repeatable)' -x
+complete -c wardmap -n '__fish_use_subcommand' -l repo-relative -d 'emit SARIF paths relative to this repository (OWNER/NAME)' -x
+complete -c wardmap -n '__fish_use_subcommand' -s s -d 'snapshot file' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l since -d 'hunting look-back (e.g. 45d, 2026-11-01)' -x
+complete -c wardmap -n '__fish_use_subcommand' -l snapshot -d 'snapshot file' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l stale-days -d 'secret age that triggers WM010' -x
+complete -c wardmap -n '__fish_use_subcommand' -l terraform -d 'terraform show -json output (plan or state) with IAM roles, Entra credentials or GCP providers (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -f -s h -l help -d 'show help'
+complete -c wardmap -n '__fish_use_subcommand' -l aws -d 'AWS roles export (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l azure -d 'Azure federated credentials export, [APPID=]FILE (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l azure-audit -d 'Entra ID directory audit export (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l baseline -d 'baseline file: only new findings/reach count towards --fail-on, and new reach fails' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l cloudtrail -d 'CloudTrail export (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l dir -d 'repository checkout for local' -r -f -a '(__fish_complete_directories)'
+complete -c wardmap -n '__fish_use_subcommand' -l fail-on -d 'exit 1 if a finding (or hunt hit) at or above this severity exists' -x -a 'none info low medium high critical'
+complete -c wardmap -n '__fish_use_subcommand' -l fail-on-gaps -d 'scan: exit 1 when any data could not be collected (use with live scans in CI)' -f
+complete -c wardmap -n '__fish_use_subcommand' -l format -d 'output format' -x -a 'md markdown json sarif html mermaid dot'
+complete -c wardmap -n '__fish_use_subcommand' -l gcp -d 'GCP providers export (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l hunt -d 'also collect PRs, commits and runs for hunting' -f
+complete -c wardmap -n '__fish_use_subcommand' -l iocs -d 'directory of extra or replacement IOC packs' -r -f -a '(__fish_complete_directories)'
+complete -c wardmap -n '__fish_use_subcommand' -l max-commit-files -d 'hunt: commits per repository whose changed-file lists are fetched' -x
+complete -c wardmap -n '__fish_use_subcommand' -s o -d 'output file (default stdout, or wardmap-snapshot.json for collect)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l offline -d 'run: scan workflows from --dir instead of calling the GitHub API' -f
+complete -c wardmap -n '__fish_use_subcommand' -l org -d 'GitHub organisation or user to collect' -x
+complete -c wardmap -n '__fish_use_subcommand' -l quiet -d 'suppress progress output' -f
+complete -c wardmap -n '__fish_use_subcommand' -l repo -d 'repository OWNER/NAME (repeatable)' -x
+complete -c wardmap -n '__fish_use_subcommand' -l repo-relative -d 'emit SARIF paths relative to this repository (OWNER/NAME)' -x
+complete -c wardmap -n '__fish_use_subcommand' -s s -d 'snapshot file' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l since -d 'hunting look-back (e.g. 45d, 2026-11-01)' -x
+complete -c wardmap -n '__fish_use_subcommand' -l snapshot -d 'snapshot file' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l stale-days -d 'secret age that triggers WM010' -x
+complete -c wardmap -n '__fish_use_subcommand' -l terraform -d 'terraform show -json output (plan or state) with IAM roles, Entra credentials or GCP providers (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -f -s h -l help -d 'show help'
+complete -c wardmap -n '__fish_use_subcommand' -l aws -d 'AWS roles export (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l azure -d 'Azure federated credentials export, [APPID=]FILE (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l azure-audit -d 'Entra ID directory audit export (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l baseline -d 'baseline file: only new findings/reach count towards --fail-on, and new reach fails' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l cloudtrail -d 'CloudTrail export (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l dir -d 'repository checkout for local' -r -f -a '(__fish_complete_directories)'
+complete -c wardmap -n '__fish_use_subcommand' -l fail-on -d 'exit 1 if a finding (or hunt hit) at or above this severity exists' -x -a 'none info low medium high critical'
+complete -c wardmap -n '__fish_use_subcommand' -l fail-on-gaps -d 'scan: exit 1 when any data could not be collected (use with live scans in CI)' -f
+complete -c wardmap -n '__fish_use_subcommand' -l format -d 'output format' -x -a 'md json'
+complete -c wardmap -n '__fish_use_subcommand' -l gcp -d 'GCP providers export (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l hunt -d 'also collect PRs, commits and runs for hunting' -f
+complete -c wardmap -n '__fish_use_subcommand' -l iocs -d 'directory of extra or replacement IOC packs' -r -f -a '(__fish_complete_directories)'
+complete -c wardmap -n '__fish_use_subcommand' -l max-commit-files -d 'hunt: commits per repository whose changed-file lists are fetched' -x
+complete -c wardmap -n '__fish_use_subcommand' -s o -d 'output file (default stdout, or wardmap-snapshot.json for collect)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l offline -d 'run: scan workflows from --dir instead of calling the GitHub API' -f
+complete -c wardmap -n '__fish_use_subcommand' -l org -d 'GitHub organisation or user to collect' -x
+complete -c wardmap -n '__fish_use_subcommand' -l quiet -d 'suppress progress output' -f
+complete -c wardmap -n '__fish_use_subcommand' -l repo -d 'repository OWNER/NAME (repeatable)' -x
+complete -c wardmap -n '__fish_use_subcommand' -l repo-relative -d 'emit SARIF paths relative to this repository (OWNER/NAME)' -x
+complete -c wardmap -n '__fish_use_subcommand' -s s -d 'snapshot file' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l since -d 'hunting look-back (e.g. 45d, 2026-11-01)' -x
+complete -c wardmap -n '__fish_use_subcommand' -l snapshot -d 'snapshot file' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l stale-days -d 'secret age that triggers WM010' -x
+complete -c wardmap -n '__fish_use_subcommand' -l terraform -d 'terraform show -json output (plan or state) with IAM roles, Entra credentials or GCP providers (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -f -s h -l help -d 'show help'
+complete -c wardmap -n '__fish_use_subcommand' -l aws -d 'AWS roles export (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l azure -d 'Azure federated credentials export, [APPID=]FILE (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l azure-audit -d 'Entra ID directory audit export (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l baseline -d 'baseline file: only new findings/reach count towards --fail-on, and new reach fails' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l cloudtrail -d 'CloudTrail export (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l dir -d 'repository checkout for local' -r -f -a '(__fish_complete_directories)'
+complete -c wardmap -n '__fish_use_subcommand' -l fail-on -d 'exit 1 if a finding (or hunt hit) at or above this severity exists' -x -a 'none low medium high'
+complete -c wardmap -n '__fish_use_subcommand' -l fail-on-gaps -d 'scan: exit 1 when any data could not be collected (use with live scans in CI)' -f
+complete -c wardmap -n '__fish_use_subcommand' -l format -d 'output format' -x -a 'md json'
+complete -c wardmap -n '__fish_use_subcommand' -l gcp -d 'GCP providers export (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l hunt -d 'also collect PRs, commits and runs for hunting' -f
+complete -c wardmap -n '__fish_use_subcommand' -l iocs -d 'directory of extra or replacement IOC packs' -r -f -a '(__fish_complete_directories)'
+complete -c wardmap -n '__fish_use_subcommand' -l max-commit-files -d 'hunt: commits per repository whose changed-file lists are fetched' -x
+complete -c wardmap -n '__fish_use_subcommand' -s o -d 'output file (default stdout, or wardmap-snapshot.json for collect)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l offline -d 'run: scan workflows from --dir instead of calling the GitHub API' -f
+complete -c wardmap -n '__fish_use_subcommand' -l org -d 'GitHub organisation or user to collect' -x
+complete -c wardmap -n '__fish_use_subcommand' -l quiet -d 'suppress progress output' -f
+complete -c wardmap -n '__fish_use_subcommand' -l repo -d 'repository OWNER/NAME (repeatable)' -x
+complete -c wardmap -n '__fish_use_subcommand' -l repo-relative -d 'emit SARIF paths relative to this repository (OWNER/NAME)' -x
+complete -c wardmap -n '__fish_use_subcommand' -s s -d 'snapshot file' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l since -d 'hunting look-back (e.g. 45d, 2026-11-01)' -x
+complete -c wardmap -n '__fish_use_subcommand' -l snapshot -d 'snapshot file' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l stale-days -d 'secret age that triggers WM010' -x
+complete -c wardmap -n '__fish_use_subcommand' -l terraform -d 'terraform show -json output (plan or state) with IAM roles, Entra credentials or GCP providers (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -f -s h -l help -d 'show help'
+complete -c wardmap -n '__fish_use_subcommand' -l aws -d 'AWS roles export (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l azure -d 'Azure federated credentials export, [APPID=]FILE (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l azure-audit -d 'Entra ID directory audit export (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l baseline -d 'baseline file: only new findings/reach count towards --fail-on, and new reach fails' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l cloudtrail -d 'CloudTrail export (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l dir -d 'repository checkout for local' -r -f -a '(__fish_complete_directories)'
+complete -c wardmap -n '__fish_use_subcommand' -l fail-on -d 'exit 1 if a finding (or hunt hit) at or above this severity exists' -x -a 'none info low medium high critical'
+complete -c wardmap -n '__fish_use_subcommand' -l fail-on-gaps -d 'scan: exit 1 when any data could not be collected (use with live scans in CI)' -f
+complete -c wardmap -n '__fish_use_subcommand' -l format -d 'output format' -x -a 'md html'
+complete -c wardmap -n '__fish_use_subcommand' -l gcp -d 'GCP providers export (repeatable)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l hunt -d 'also collect PRs, commits and runs for hunting' -f
+complete -c wardmap -n '__fish_use_subcommand' -l iocs -d 'directory of extra or replacement IOC packs' -r -f -a '(__fish_complete_directories)'
+complete -c wardmap -n '__fish_use_subcommand' -l max-commit-files -d 'hunt: commits per repository whose changed-file lists are fetched' -x
+complete -c wardmap -n '__fish_use_subcommand' -s o -d 'output file (default stdout, or wardmap-snapshot.json for collect)' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l offline -d 'run: scan workflows from --dir instead of calling the GitHub API' -f
+complete -c wardmap -n '__fish_use_subcommand' -l org -d 'GitHub organisation or user to collect' -x
+complete -c wardmap -n '__fish_use_subcommand' -l quiet -d 'suppress progress output' -f
+complete -c wardmap -n '__fish_use_subcommand' -l repo -d 'repository OWNER/NAME (repeatable)' -x
+complete -c wardmap -n '__fish_use_subcommand' -l repo-relative -d 'emit SARIF paths relative to this repository (OWNER/NAME)' -x
+complete -c wardmap -n '__fish_use_subcommand' -s s -d 'snapshot file' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l since -d 'hunting look-back (e.g. 45d, 2026-11-01)' -x
+complete -c wardmap -n '__fish_use_subcommand' -l snapshot -d 'snapshot file' -r -F
+complete -c wardmap -n '__fish_use_subcommand' -l stale-days -d 'secret age that triggers WM010' -x
+complete -c wardmap -n '__fish_use_subcommand' -l terraform -d 'terraform show -json output (plan or state) with IAM roles, Entra credentials or GCP providers (repeatable)' -r -F

@@ -204,9 +204,11 @@ func quotePowerShell(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", "''") + "'"
 }
 
-func runCompletion(args []string, stdout, _ io.Writer) (int, error) {
+func runCompletion(args []string, stdout io.Writer, _ io.Writer) (int, error) {
 	if len(args) == 1 && (args[0] == "-h" || args[0] == "--help" || args[0] == "help") {
-		fmt.Fprint(stdout, completionUsage)
+		if _, err := fmt.Fprint(stdout, completionUsage); err != nil {
+			return 0, err
+		}
 		return 0, nil
 	}
 	if len(args) != 1 {
@@ -215,13 +217,21 @@ func runCompletion(args []string, stdout, _ io.Writer) (int, error) {
 	specs := completionCommands()
 	switch args[0] {
 	case "bash":
-		fmt.Fprint(stdout, bashCompletion(specs))
+		if _, err := fmt.Fprint(stdout, bashCompletion(specs)); err != nil {
+			return 0, err
+		}
 	case "zsh":
-		fmt.Fprint(stdout, zshCompletion(specs))
+		if _, err := fmt.Fprint(stdout, zshCompletion(specs)); err != nil {
+			return 0, err
+		}
 	case "fish":
-		fmt.Fprint(stdout, fishCompletion(specs))
+		if _, err := fmt.Fprint(stdout, fishCompletion(specs)); err != nil {
+			return 0, err
+		}
 	case "powershell":
-		fmt.Fprint(stdout, powershellCompletion(specs))
+		if _, err := fmt.Fprint(stdout, powershellCompletion(specs)); err != nil {
+			return 0, err
+		}
 	default:
 		return 2, fmt.Errorf("unknown shell %q (want bash, zsh, fish or powershell)", args[0])
 	}
@@ -269,6 +279,8 @@ func bashCompletion(specs []commandCompletion) string {
     local value_flag=""
     if [[ "$prev" == "=" && "$COMP_CWORD" -ge 3 ]]; then
         value_flag="${COMP_WORDS[COMP_CWORD-2]}"
+    elif [[ "$cur" == "=" ]]; then
+        value_flag="$prev"
     elif [[ "$cur" == *=* ]]; then
         value_flag="${cur%%=*}"
     else
@@ -314,14 +326,14 @@ func bashCompletion(specs []commandCompletion) string {
 
     if [[ -n "$value_kind" ]]; then
         local value_cur="$cur"
-        if [[ "$cur" == *=* && "$prev" != "=" ]]; then
+        if [[ "$cur" == *=* && "$cur" != "=" && "$prev" != "=" ]]; then
             value_cur="${cur#*=}"
         fi
         # shellcheck disable=SC2207
         case "$value_kind" in
             enum) COMPREPLY=( $(compgen -W "$value_words" -- "$value_cur") ) ;;
-            file) COMPREPLY=( $(compgen -f -- "$value_cur") ) ;;
-            dir) COMPREPLY=( $(compgen -d -- "$value_cur") ) ;;
+            file) mapfile -t _comp_file < <(compgen -f -- "$value_cur") ; COMPREPLY=( "${_comp_file[@]}" ) ;;
+            dir) mapfile -t _comp_dir < <(compgen -d -- "$value_cur") ; COMPREPLY=( "${_comp_dir[@]}" ) ;;
         esac
         if [[ "$cur" == *=* && "$prev" != "=" ]]; then
             local value_prefix="${cur%%=*}="
@@ -464,7 +476,7 @@ func fishCompletion(specs []commandCompletion) string {
 			quoteFish(shell), quoteFish(shell+" completion script"))
 	}
 	for _, g := range groupCompletionCommands(specs) {
-		cond := quoteFish("__fish_seen_subcommand_from " + strings.Join(g.commands, " "))
+		cond := quoteFish("__fish_use_subcommand")
 		fmt.Fprintf(&b, "complete -c wardmap -n %s -f -s h -l help -d 'show help'\n", cond)
 		for _, f := range g.spec.flags {
 			var line strings.Builder
@@ -639,13 +651,13 @@ func powershellCompletion(specs []commandCompletion) string {
             }
             if ($entry.Kind -eq 'file') {
                 Get-ChildItem -Path "$valueWord*" -ErrorAction SilentlyContinue | Sort-Object Name | ForEach-Object {
-                    & $newResult ($flagPrefix + $_.FullName) $_.Name 'ParameterValue' $_.FullName
+                    & $newResult ($flagPrefix + "$_.FullName") $_.Name 'ParameterValue' $_.FullName
                 }
                 return
             }
             if ($entry.Kind -eq 'dir') {
                 Get-ChildItem -Directory -Path "$valueWord*" -ErrorAction SilentlyContinue | Sort-Object Name | ForEach-Object {
-                    & $newResult ($flagPrefix + $_.FullName) $_.Name 'ParameterValue' $_.FullName
+                    & $newResult ($flagPrefix + "$_.FullName") $_.Name 'ParameterValue' $_.FullName
                 }
                 return
             }

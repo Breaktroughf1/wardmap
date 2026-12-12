@@ -132,7 +132,7 @@ wardmap completion zsh > ~/.zsh/completions/_wardmap
 wardmap completion fish > ~/.config/fish/completions/wardmap.fish
 
 # PowerShell: current session
-wardmap completion powershell | Invoke-Expression
+wardmap completion powershell | Out-String | Invoke-Expression
 # or append it to $PROFILE and restart PowerShell to keep it between sessions:
 wardmap completion powershell >> $PROFILE
 ```
