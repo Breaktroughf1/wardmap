@@ -167,7 +167,7 @@ Found a false negative (Wardmap said "not reachable" but it is)? Report it priva
 - A clean `hunt` does not prove no compromise. wfx-loot deleted runs, logs and commits.
 - Branch protection comes from the branches API. Where it is missing, Wardmap assumes nothing is protected. That can produce extra findings, but never fewer.
 - GCP reach stops at the provider; service-account IAM bindings are not yet evaluated.
-- The CEL subset includes string `contains`, for example `assertion.repository.contains('api')` or `attribute.repository.contains('api')` with a direct claim mapping. Matching is case-sensitive and literal. Uncertain negated substring checks on wildcard claim families, and literal `*`/`?` substring checks on those families, remain *needs review*. Other unsupported CEL is also *needs review*.
+- The CEL subset includes string `contains`, for example `assertion.repository.contains('api')` or `attribute.repository.contains('api')` with a direct claim mapping. Matching is case-sensitive and literal. Negated substring checks can identify reachable values in unbounded wildcard families. Uncertain cases (finite wildcard families or wildcard exclusions), and literal `*`/`?` substring checks on symbolic families, remain *needs review*. Other unsupported CEL is also *needs review*.
 - Only GitHub is supported; GitLab, Azure DevOps and Bitbucket are not.
 
 ## Licence

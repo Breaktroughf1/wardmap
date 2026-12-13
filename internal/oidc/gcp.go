@@ -378,8 +378,8 @@ func (p *celParser) list() ([]string, error) {
 }
 
 // contains treats the argument as a literal substring, not an IAM glob.
-// Candidate values can be families of strings; only decide negation when a
-// fixed segment proves that every member contains the substring.
+// Candidate values can be families of strings. Fixed segments can force a
+// substring; an unbounded slot can also supply witnesses that avoid it.
 func (p *celParser) contains(claim, arg string, neg bool) tri {
 	value, ok := p.cand.Claims[claim]
 	if !ok {
@@ -404,6 +404,18 @@ func (p *celParser) contains(claim, arg string, neg bool) tri {
 			if strings.Contains(segment, arg) {
 				return triFalse
 			}
+		}
+		if strings.ContainsRune(value, '*') {
+			for _, excluded := range p.cand.Excluded[claim] {
+				if glob.HasWildcard(excluded) {
+					return triUnknown
+				}
+			}
+			// Fill wildcard slots with a separator absent from arg. No fixed
+			// segment contains arg, and the separators prevent boundary matches.
+			// The star gives infinitely many witnesses, so finite concrete
+			// exclusions cannot remove all of them.
+			return triTrue
 		}
 		return triUnknown
 	}

@@ -190,7 +190,9 @@ func TestGCPContains(t *testing.T) {
 		{"wildcard value", "acme/*", `assertion.repository.contains('api')`, Reachable},
 		{"wildcard fixed part", "acme/*", `assertion.repository.contains('acme/')`, Reachable},
 		{"negated fixed part", "acme/*", `!(assertion.repository.contains('acme/'))`, NotReachable},
-		{"negated wildcard uncertain", "acme/*", `!(assertion.repository.contains('api'))`, Unknown},
+		{"negated wildcard witness", "acme/*", `!(assertion.repository.contains('api'))`, Reachable},
+		{"negated cross boundary", "ac*me", `!(assertion.repository.contains('acme'))`, Reachable},
+		{"negated finite wildcard uncertain", "acme/?", `!(assertion.repository.contains('api'))`, Unknown},
 		{"wildcard empty argument", "acme/*", `!(assertion.repository.contains(''))`, NotReachable},
 		{"wildcard literal argument", "acme/*", `assertion.repository.contains('*')`, Unknown},
 		{"unknown method", "acme/api", `assertion.repository.matches('api')`, Unknown},
@@ -249,6 +251,24 @@ func TestGCP(t *testing.T) {
 		}
 		if got := EvaluateGCP(p, ExternalCandidate()).Verdict == Reachable; got != c.external {
 			t.Errorf("%q: external=%v want %v", c.cond, got, c.external)
+		}
+	}
+}
+
+func TestGCPNegatedContainsExclusions(t *testing.T) {
+	p := model.GCPProvider{IssuerURI: model.GitHubIssuer,
+		AttributeCondition: "!(assertion.ref.contains('staging'))"}
+	for _, tc := range []struct {
+		excluded []string
+		want     Verdict
+	}{
+		{[]string{"refs/heads/main", "refs/heads/prod"}, Reachable},
+		{[]string{"refs/heads/*"}, Unknown},
+	} {
+		c := Candidate{Claims: map[string]string{"ref": "refs/heads/*"},
+			Excluded: map[string][]string{"ref": tc.excluded}}
+		if got := EvaluateGCP(p, c).Verdict; got != tc.want {
+			t.Errorf("excluded=%v: got %v, want %v", tc.excluded, got, tc.want)
 		}
 	}
 }
