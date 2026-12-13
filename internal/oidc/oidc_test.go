@@ -8,6 +8,34 @@ import (
 	"github.com/Breaktroughf1/wardmap/internal/model"
 )
 
+func TestGCPContainsJointWitness(t *testing.T) {
+	c := Candidate{Claims: map[string]string{"ref": "refs/heads/*", "repository": "acme-team/api"}}
+	for _, tc := range []struct {
+		condition string
+		want      Verdict
+	}{
+		{"assertion.ref.contains('release') && !(assertion.ref.contains('release'))", Unknown},
+		{"assertion.ref.contains('release') && !(assertion.ref.contains('staging'))", Reachable},
+		{"assertion.ref.contains('release') && assertion.ref == 'refs/heads/staging'", Unknown},
+		{"assertion.ref.contains('release') && assertion.ref == 'refs/heads/release'", Reachable},
+		{"assertion.ref.contains('release') && assertion.ref.contains('stable')", Reachable},
+		{"(assertion.ref.contains('release') || assertion.ref.contains('staging')) && !(assertion.ref.contains('release'))", Reachable},
+		{"!(assertion.ref.contains('release') || assertion.ref.contains('staging'))", Reachable},
+		{"!(assertion.repository.contains('-'))", NotReachable},
+	} {
+		p := model.GCPProvider{IssuerURI: "https://" + model.GitHubIssuer, AttributeCondition: tc.condition}
+		if got := EvaluateGCP(p, c); got.Verdict != tc.want {
+			t.Errorf("%s: got %+v, want %v", tc.condition, got, tc.want)
+		}
+	}
+	for _, c := range ExternalCandidates() {
+		p := model.GCPProvider{IssuerURI: "https://" + model.GitHubIssuer, AttributeCondition: "!(assertion.repository.contains('-'))"}
+		if got := EvaluateGCP(p, c); got.Verdict != Unknown {
+			t.Errorf("external owner sample: %+v", got)
+		}
+	}
+}
+
 func repo() model.Repo {
 	return model.Repo{
 		FullName:          "acme/api",

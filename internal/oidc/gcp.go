@@ -42,6 +42,9 @@ func EvaluateGCP(p model.GCPProvider, c Candidate) (res Result) {
 	if err != nil {
 		return Result{Unknown, "attribute condition not understood (" + err.Error() + ")"}
 	}
+	if v == triTrue && !ps.containsWitness() {
+		v = triUnknown
+	}
 	switch v {
 	case triTrue:
 		return Result{Reachable, "attribute condition " + p.AttributeCondition}
@@ -381,6 +384,15 @@ func (p *celParser) list() ([]string, error) {
 // Candidate values can be families of strings. Fixed segments can force a
 // substring; an unbounded slot can also supply witnesses that avoid it.
 func (p *celParser) contains(claim, arg string, neg bool) tri {
+	v := p.containsValue(claim, arg, neg)
+	// A sample owner's rejection does not exclude all outside owners.
+	if v == triFalse && arg != "" && p.cand.Repo == ExternalOwner+"/*" && strings.Contains(p.cand.Claims[claim], ExternalOwner) {
+		return triUnknown
+	}
+	return v
+}
+
+func (p *celParser) containsValue(claim, arg string, neg bool) tri {
 	value, ok := p.cand.Claims[claim]
 	if !ok {
 		return triUnknown
@@ -420,6 +432,89 @@ func (p *celParser) contains(claim, arg string, neg bool) tri {
 		return triUnknown
 	}
 	return p.cmp(claim, "*"+arg+"*", false)
+}
+
+// containsWitness checks the whole expression with one concrete value per
+// referenced symbolic claim. Independent existential comparisons cannot prove
+// a conjunction. This bounded search is deliberately incomplete: failure to
+// find a witness means Unknown, never rejection. Expressions without contains
+// retain the existing evaluator's semantics.
+func (p *celParser) containsWitness() bool {
+	hasContains := false
+	var claims []string
+	seen := map[string]bool{}
+	fills := []string{"", "x"}
+	for _, t := range p.toks {
+		if t.k == "str" && !glob.HasWildcard(t.v) && len(fills) < 18 {
+			fills = append(fills, t.v)
+		}
+		if t.k != "ident" {
+			continue
+		}
+		id := t.v
+		for _, method := range []string{".contains", ".startsWith", ".endsWith"} {
+			if strings.HasSuffix(id, method) {
+				hasContains = hasContains || method == ".contains"
+				id = strings.TrimSuffix(id, method)
+				break
+			}
+		}
+		claim, ok := p.claim(id)
+		if ok && glob.HasWildcard(p.cand.Claims[claim]) && !seen[claim] {
+			seen[claim] = true
+			claims = append(claims, claim)
+		}
+	}
+	if !hasContains || len(claims) == 0 {
+		return true
+	}
+	// Combined positive substrings may need to coexist in one value.
+	fills = append(fills, strings.Join(fills[2:], "x"))
+	c := p.cand
+	c.Claims = make(map[string]string, len(p.cand.Claims))
+	for k, v := range p.cand.Claims {
+		c.Claims[k] = v
+	}
+	budget := 256
+	var search func(int) bool
+	search = func(i int) bool {
+		if budget == 0 {
+			return false
+		}
+		budget--
+		if i == len(claims) {
+			q := celParser{toks: p.toks, mapping: p.mapping, cand: c}
+			v, err := q.parseOr()
+			return err == nil && q.pos == len(q.toks) && v == triTrue
+		}
+		claim := claims[i]
+		pattern := p.cand.Claims[claim]
+		var values []string
+		for _, fill := range fills {
+			values = append(values, strings.ReplaceAll(strings.ReplaceAll(pattern, "*", fill), "?", "x"))
+			if glob.Match(pattern, fill) {
+				values = append(values, fill)
+			}
+		}
+		for _, value := range values {
+			allowed := true
+			for _, excluded := range c.Excluded[claim] {
+				if glob.Match(excluded, value) {
+					allowed = false
+					break
+				}
+			}
+			if !allowed {
+				continue
+			}
+			c.Claims[claim] = value
+			if search(i + 1) {
+				return true
+			}
+		}
+		return false
+	}
+	return search(0)
 }
 
 func (p *celParser) cmp(claim, pattern string, neg bool) tri {
