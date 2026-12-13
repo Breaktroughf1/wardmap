@@ -40,7 +40,11 @@ func RotatePlan(res Result, repos []string) []RotationStep {
 			k := "trust|" + f.Key
 			if !seen[k] {
 				seen[k] = true
-				items = append(items, item{"0-persistence", f.Key, "Remove attacker persistence or internet-wide trust first: " + f.Message})
+				action := "Remove attacker persistence or internet-wide trust first: "
+				if f.RuleID == "WM006" {
+					action = "Review and restrict the external repository access established by this finding: "
+				}
+				items = append(items, item{"0-persistence", f.Key, action + f.Message})
 			}
 		}
 	}

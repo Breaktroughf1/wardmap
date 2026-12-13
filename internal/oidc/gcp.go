@@ -4,12 +4,13 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/Breaktroughf1/wardmap/internal/glob"
 	"github.com/Breaktroughf1/wardmap/internal/model"
 )
 
 // EvaluateGCP decides whether candidate c satisfies the provider's attribute
 // condition. It understands the CEL subset used in practice for GitHub:
-// ==, !=, &&, ||, !, parentheses, `x in ['a','b']`, startsWith and endsWith
+// ==, !=, &&, ||, !, parentheses, `x in ['a','b']`, startsWith, endsWith and contains
 // on assertion.* or mapped attribute.* values. Anything else yields Unknown.
 func EvaluateGCP(p model.GCPProvider, c Candidate) (res Result) {
 	// Fail safe: a parser bug must never crash a scan or read as "safe".
@@ -40,6 +41,9 @@ func EvaluateGCP(p model.GCPProvider, c Candidate) (res Result) {
 	}
 	if err != nil {
 		return Result{Unknown, "attribute condition not understood (" + err.Error() + ")"}
+	}
+	if v == triTrue && !ps.containsWitness() {
+		v = triUnknown
 	}
 	switch v {
 	case triTrue:
@@ -81,6 +85,8 @@ func or(a, b tri) tri {
 type celTok struct {
 	k string // ident, str, op
 	v string
+	// Only contains uses this flag; preserve the existing subset's behavior.
+	unsupportedEscape bool
 }
 
 func lexCEL(s string) ([]celTok, error) {
@@ -94,9 +100,13 @@ func lexCEL(s string) ([]celTok, error) {
 		case ch == '\'' || ch == '"':
 			j := i + 1
 			var b strings.Builder
+			unsupportedEscape := false
 			for j < len(s) && s[j] != ch {
 				if s[j] == '\\' && j+1 < len(s) {
 					j++
+					if s[j] != '\\' && s[j] != '\'' && s[j] != '"' {
+						unsupportedEscape = true
+					}
 				}
 				b.WriteByte(s[j])
 				j++
@@ -104,21 +114,21 @@ func lexCEL(s string) ([]celTok, error) {
 			if j >= len(s) {
 				return nil, fmt.Errorf("unterminated string")
 			}
-			out = append(out, celTok{"str", b.String()})
+			out = append(out, celTok{k: "str", v: b.String(), unsupportedEscape: unsupportedEscape})
 			i = j + 1
 		case strings.HasPrefix(s[i:], "&&"), strings.HasPrefix(s[i:], "||"),
 			strings.HasPrefix(s[i:], "=="), strings.HasPrefix(s[i:], "!="):
-			out = append(out, celTok{"op", s[i : i+2]})
+			out = append(out, celTok{k: "op", v: s[i : i+2]})
 			i += 2
 		case strings.ContainsRune("()[],!", rune(ch)):
-			out = append(out, celTok{"op", string(ch)})
+			out = append(out, celTok{k: "op", v: string(ch)})
 			i++
 		case isIdent(ch):
 			j := i
 			for j < len(s) && (isIdent(s[j]) || s[j] == '.' || (s[j] >= '0' && s[j] <= '9')) {
 				j++
 			}
-			out = append(out, celTok{"ident", s[i:j]})
+			out = append(out, celTok{k: "ident", v: s[i:j]})
 			i = j
 		default:
 			return nil, fmt.Errorf("unexpected character %q", ch)
@@ -250,6 +260,9 @@ func (p *celParser) parsePrimary(neg bool) (tri, error) {
 				return 0, fmt.Errorf("method %s needs a string literal", method)
 			}
 			arg := p.toks[p.pos].v
+			if method == "contains" && p.toks[p.pos].unsupportedEscape {
+				return 0, fmt.Errorf("contains argument uses an unsupported string escape")
+			}
 			p.pos++
 			if !p.peek(")") {
 				return 0, fmt.Errorf("expected ) after %s argument", method)
@@ -261,6 +274,8 @@ func (p *celParser) parsePrimary(neg bool) (tri, error) {
 			}
 			var pat string
 			switch method {
+			case "contains":
+				return p.contains(claim, arg, neg), nil
 			case "startsWith":
 				pat = arg + "*"
 			case "endsWith":
@@ -363,6 +378,143 @@ func (p *celParser) list() ([]string, error) {
 			p.pos++
 		}
 	}
+}
+
+// contains treats the argument as a literal substring, not an IAM glob.
+// Candidate values can be families of strings. Fixed segments can force a
+// substring; an unbounded slot can also supply witnesses that avoid it.
+func (p *celParser) contains(claim, arg string, neg bool) tri {
+	v := p.containsValue(claim, arg, neg)
+	// A sample owner's rejection does not exclude all outside owners.
+	if v == triFalse && arg != "" && p.cand.Repo == ExternalOwner+"/*" && strings.Contains(p.cand.Claims[claim], ExternalOwner) {
+		return triUnknown
+	}
+	return v
+}
+
+func (p *celParser) containsValue(claim, arg string, neg bool) tri {
+	value, ok := p.cand.Claims[claim]
+	if !ok {
+		return triUnknown
+	}
+	if !glob.HasWildcard(value) {
+		if strings.Contains(value, arg) != neg {
+			return triTrue
+		}
+		return triFalse
+	}
+	// The glob engine cannot escape literal '*' or '?'. Do not reinterpret
+	// those substring characters as wildcards in a symbolic comparison.
+	if glob.HasWildcard(arg) {
+		return triUnknown
+	}
+	if neg {
+		if arg == "" {
+			return triFalse
+		}
+		for _, segment := range strings.FieldsFunc(value, func(r rune) bool { return r == '*' || r == '?' }) {
+			if strings.Contains(segment, arg) {
+				return triFalse
+			}
+		}
+		if strings.ContainsRune(value, '*') {
+			for _, excluded := range p.cand.Excluded[claim] {
+				if glob.HasWildcard(excluded) {
+					return triUnknown
+				}
+			}
+			// Fill wildcard slots with a separator absent from arg. No fixed
+			// segment contains arg, and the separators prevent boundary matches.
+			// The star gives infinitely many witnesses, so finite concrete
+			// exclusions cannot remove all of them.
+			return triTrue
+		}
+		return triUnknown
+	}
+	return p.cmp(claim, "*"+arg+"*", false)
+}
+
+// containsWitness checks the whole expression with one concrete value per
+// referenced symbolic claim. Independent existential comparisons cannot prove
+// a conjunction. This bounded search is deliberately incomplete: failure to
+// find a witness means Unknown, never rejection. Expressions without contains
+// retain the existing evaluator's semantics.
+func (p *celParser) containsWitness() bool {
+	hasContains := false
+	var claims []string
+	seen := map[string]bool{}
+	fills := []string{"", "x"}
+	for _, t := range p.toks {
+		if t.k == "str" && !glob.HasWildcard(t.v) && len(fills) < 18 {
+			fills = append(fills, t.v)
+		}
+		if t.k != "ident" {
+			continue
+		}
+		id := t.v
+		for _, method := range []string{".contains", ".startsWith", ".endsWith"} {
+			if strings.HasSuffix(id, method) {
+				hasContains = hasContains || method == ".contains"
+				id = strings.TrimSuffix(id, method)
+				break
+			}
+		}
+		claim, ok := p.claim(id)
+		if ok && glob.HasWildcard(p.cand.Claims[claim]) && !seen[claim] {
+			seen[claim] = true
+			claims = append(claims, claim)
+		}
+	}
+	if !hasContains || len(claims) == 0 {
+		return true
+	}
+	// Combined positive substrings may need to coexist in one value.
+	fills = append(fills, strings.Join(fills[2:], "x"))
+	c := p.cand
+	c.Claims = make(map[string]string, len(p.cand.Claims))
+	for k, v := range p.cand.Claims {
+		c.Claims[k] = v
+	}
+	budget := 256
+	var search func(int) bool
+	search = func(i int) bool {
+		if budget == 0 {
+			return false
+		}
+		budget--
+		if i == len(claims) {
+			q := celParser{toks: p.toks, mapping: p.mapping, cand: c}
+			v, err := q.parseOr()
+			return err == nil && q.pos == len(q.toks) && v == triTrue
+		}
+		claim := claims[i]
+		pattern := p.cand.Claims[claim]
+		var values []string
+		for _, fill := range fills {
+			values = append(values, strings.ReplaceAll(strings.ReplaceAll(pattern, "*", fill), "?", "x"))
+			if glob.Match(pattern, fill) {
+				values = append(values, fill)
+			}
+		}
+		for _, value := range values {
+			allowed := true
+			for _, excluded := range c.Excluded[claim] {
+				if glob.Match(excluded, value) {
+					allowed = false
+					break
+				}
+			}
+			if !allowed {
+				continue
+			}
+			c.Claims[claim] = value
+			if search(i + 1) {
+				return true
+			}
+		}
+		return false
+	}
+	return search(0)
 }
 
 func (p *celParser) cmp(claim, pattern string, neg bool) tri {

@@ -9,7 +9,7 @@
 | <a id="wm003"></a>WM003 | high | cloud-role-reachable-by-write-credential | A write credential can mint an OIDC token the cloud identity accepts (via branch, tag, auto-created environment or PR). |
 | <a id="wm004"></a>WM004 | high | trust-admits-whole-owner | A `repo:<owner>/*` subject, no `sub` condition, or an owner-only GCP condition. |
 | <a id="wm005"></a>WM005 | low | trust-missing-audience | AWS trust has no `aud` check. This is defence in depth only, because the requester chooses `aud`. |
-| <a id="wm006"></a>WM006 | critical | trust-admits-any-github-repository | Anyone on GitHub can obtain the identity. |
+| <a id="wm006"></a>WM006 | critical | trust-admits-external-github-repository | An external GitHub repository can obtain the identity; access from every repository is not established. |
 | <a id="wm007"></a>WM007 | medium | ungated-environment-with-secrets | An environment with secrets but no reviewers and no protected-branch restriction. |
 | <a id="wm008"></a>WM008 | high | id-token-on-untrusted-trigger | `id-token: write` on `pull_request_target`, comment triggers, or a `workflow_run` whose source workflows are not all maintainer-triggered (`push`, `schedule`, `workflow_dispatch`, `release`) workflows in the same repository. |
 | <a id="wm009"></a>WM009 | medium | secret-to-unpinned-action | A secret passed to a third-party action that is not pinned to a commit SHA. |

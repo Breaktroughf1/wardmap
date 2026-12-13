@@ -25,7 +25,7 @@ var Rules = []Rule{
 	{"WM003", "cloud-role-reachable-by-write-credential", "Cloud identity reachable from an unprotected branch, tag, PR or environment", "Bind OIDC trust to a protected branch, or to an environment with required reviewers that admits only protected branches."},
 	{"WM004", "trust-admits-whole-owner", "OIDC trust admits every repository of the owner", "Replace repo:<owner>/* subjects and owner-only conditions with exact repository and ref/environment subjects."},
 	{"WM005", "trust-missing-audience", "AWS OIDC trust does not check the audience", "Add a StringEquals condition on token.actions.githubusercontent.com:aud = sts.amazonaws.com."},
-	{"WM006", "trust-admits-any-github-repository", "Cloud identity assumable from any GitHub repository", "Anyone on GitHub can mint a matching token. Constrain the subject to your repositories immediately."},
+	{"WM006", "trust-admits-external-github-repository", "Cloud identity assumable from an external GitHub repository", "An external repository can mint a matching token; this does not establish access from every repository. Constrain the subject to your repositories immediately."},
 	{"WM007", "ungated-environment-with-secrets", "Environment secrets without reviewers or branch restriction", "Add required reviewers or restrict deployment branches to protected branches."},
 	{"WM008", "id-token-on-untrusted-trigger", "id-token: write on an untrusted trigger", "Do not mint cloud credentials in pull_request_target, workflow_run or comment-triggered jobs."},
 	{"WM009", "secret-to-unpinned-action", "Secret passed to a third-party action not pinned to a SHA", "Pin third-party actions to a full commit SHA."},

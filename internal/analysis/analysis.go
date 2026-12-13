@@ -321,16 +321,25 @@ func (a *analyzer) cloudReach() {
 	for _, t := range ts {
 		var ext oidc.Candidate
 		r := oidc.Result{}
+		var unknown *oidc.Result
 		for _, e := range oidc.ExternalCandidates() {
-			if rr := t.eval(e); rr.Verdict == oidc.Reachable {
+			rr := t.eval(e)
+			if rr.Verdict == oidc.Reachable {
 				ext, r = e, rr
 				break
+			}
+			if rr.Verdict == oidc.Unknown && unknown == nil {
+				unknown = &rr
 			}
 		}
 		if r.Verdict == oidc.Reachable {
 			a.res.Edges = append(a.res.Edges, Edge{From: ExternalActor, To: t.kind + ":" + t.id, Kind: t.kind, Via: ext.Label, Verdict: "reachable", Reason: r.Reason})
 			a.add("WM006", Critical, "", "", t.kind+":"+t.id,
-				fmt.Sprintf("%s %s trusts GitHub OIDC tokens from ANY GitHub repository (%s). Anyone on GitHub can obtain credentials. Constrain the subject to your repositories and protected refs or environments.", t.kind, t.id, r.Reason))
+				fmt.Sprintf("%s %s accepts a token from an external GitHub repository. This establishes external reach, not access from every repository. Constrain the subject to your repositories and protected refs or environments.", t.kind, t.id))
+		} else if unknown != nil {
+			a.res.Edges = append(a.res.Edges, Edge{From: ExternalActor, To: t.kind + ":" + t.id, Kind: t.kind, Via: "unevaluated condition", Verdict: "needs-review", Reason: unknown.Reason})
+			a.add("WM014", High, "", "", ExternalActor+"|"+t.kind+":"+t.id,
+				fmt.Sprintf("Could not decide whether an external GitHub repository can reach %s %s. Review the trust manually; evaluation details are available in the local reach graph.", t.kind, t.id))
 		}
 	}
 	for _, repo := range a.s.Repos {

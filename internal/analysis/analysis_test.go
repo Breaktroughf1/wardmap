@@ -83,6 +83,52 @@ func TestAnalyze(t *testing.T) {
 	}
 }
 
+func TestNegatedContainsExternalReach(t *testing.T) {
+	for _, repos := range [][]model.Repo{nil, {{FullName: "acme/staging"}}} {
+		s := &model.Snapshot{
+			SchemaVersion: 1, Repos: repos,
+			GCPProviders: []model.GCPProvider{{
+				Name: "github", IssuerURI: model.GitHubIssuer,
+				AttributeCondition: "!(assertion.repository.contains('staging'))",
+			}},
+		}
+		r := Analyze(s, Options{})
+		if rules(r)["WM006"] != 1 {
+			t.Fatalf("repos=%v: external repositories can avoid 'staging'; findings=%v", repos, r.Findings)
+		}
+		found := false
+		for _, e := range r.Edges {
+			if e.From == ExternalActor && e.To == "gcp-provider:github" && e.Verdict == "reachable" {
+				found = true
+			}
+		}
+		if !found {
+			t.Fatalf("repos=%v: missing external reach edge", repos)
+		}
+	}
+}
+
+func TestUnknownContainsExternalReach(t *testing.T) {
+	for _, repos := range [][]model.Repo{nil, {{FullName: "acme/api"}}} {
+		s := &model.Snapshot{SchemaVersion: 1, Repos: repos,
+			GCPProviders: []model.GCPProvider{{Name: "github", IssuerURI: model.GitHubIssuer,
+				AttributeCondition: "assertion.repository.contains('*')"}}}
+		r := Analyze(s, Options{})
+		if rules(r)["WM014"] != 1 || rules(r)["WM006"] != 0 {
+			t.Fatalf("repos=%v: uncertainty must be reported without claiming reachability: %v", repos, r.Findings)
+		}
+		found := false
+		for _, e := range r.Edges {
+			if e.From == ExternalActor && e.To == "gcp-provider:github" && e.Verdict == "needs-review" {
+				found = true
+			}
+		}
+		if !found {
+			t.Fatalf("repos=%v: missing external uncertainty edge", repos)
+		}
+	}
+}
+
 func TestTokenAndKeySecrets(t *testing.T) {
 	s := &model.Snapshot{Repos: []model.Repo{
 		{FullName: "o/app", Branches: []string{"main"}, Secrets: []model.Secret{
