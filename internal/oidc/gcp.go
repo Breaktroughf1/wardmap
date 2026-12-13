@@ -4,12 +4,13 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/Breaktroughf1/wardmap/internal/glob"
 	"github.com/Breaktroughf1/wardmap/internal/model"
 )
 
 // EvaluateGCP decides whether candidate c satisfies the provider's attribute
 // condition. It understands the CEL subset used in practice for GitHub:
-// ==, !=, &&, ||, !, parentheses, `x in ['a','b']`, startsWith and endsWith
+// ==, !=, &&, ||, !, parentheses, `x in ['a','b']`, startsWith, endsWith and contains
 // on assertion.* or mapped attribute.* values. Anything else yields Unknown.
 func EvaluateGCP(p model.GCPProvider, c Candidate) (res Result) {
 	// Fail safe: a parser bug must never crash a scan or read as "safe".
@@ -81,6 +82,8 @@ func or(a, b tri) tri {
 type celTok struct {
 	k string // ident, str, op
 	v string
+	// Only contains uses this flag; preserve the existing subset's behavior.
+	unsupportedEscape bool
 }
 
 func lexCEL(s string) ([]celTok, error) {
@@ -94,9 +97,13 @@ func lexCEL(s string) ([]celTok, error) {
 		case ch == '\'' || ch == '"':
 			j := i + 1
 			var b strings.Builder
+			unsupportedEscape := false
 			for j < len(s) && s[j] != ch {
 				if s[j] == '\\' && j+1 < len(s) {
 					j++
+					if s[j] != '\\' && s[j] != '\'' && s[j] != '"' {
+						unsupportedEscape = true
+					}
 				}
 				b.WriteByte(s[j])
 				j++
@@ -104,21 +111,21 @@ func lexCEL(s string) ([]celTok, error) {
 			if j >= len(s) {
 				return nil, fmt.Errorf("unterminated string")
 			}
-			out = append(out, celTok{"str", b.String()})
+			out = append(out, celTok{k: "str", v: b.String(), unsupportedEscape: unsupportedEscape})
 			i = j + 1
 		case strings.HasPrefix(s[i:], "&&"), strings.HasPrefix(s[i:], "||"),
 			strings.HasPrefix(s[i:], "=="), strings.HasPrefix(s[i:], "!="):
-			out = append(out, celTok{"op", s[i : i+2]})
+			out = append(out, celTok{k: "op", v: s[i : i+2]})
 			i += 2
 		case strings.ContainsRune("()[],!", rune(ch)):
-			out = append(out, celTok{"op", string(ch)})
+			out = append(out, celTok{k: "op", v: string(ch)})
 			i++
 		case isIdent(ch):
 			j := i
 			for j < len(s) && (isIdent(s[j]) || s[j] == '.' || (s[j] >= '0' && s[j] <= '9')) {
 				j++
 			}
-			out = append(out, celTok{"ident", s[i:j]})
+			out = append(out, celTok{k: "ident", v: s[i:j]})
 			i = j
 		default:
 			return nil, fmt.Errorf("unexpected character %q", ch)
@@ -250,6 +257,9 @@ func (p *celParser) parsePrimary(neg bool) (tri, error) {
 				return 0, fmt.Errorf("method %s needs a string literal", method)
 			}
 			arg := p.toks[p.pos].v
+			if method == "contains" && p.toks[p.pos].unsupportedEscape {
+				return 0, fmt.Errorf("contains argument uses an unsupported string escape")
+			}
 			p.pos++
 			if !p.peek(")") {
 				return 0, fmt.Errorf("expected ) after %s argument", method)
@@ -261,6 +271,8 @@ func (p *celParser) parsePrimary(neg bool) (tri, error) {
 			}
 			var pat string
 			switch method {
+			case "contains":
+				return p.contains(claim, arg, neg), nil
 			case "startsWith":
 				pat = arg + "*"
 			case "endsWith":
@@ -363,6 +375,39 @@ func (p *celParser) list() ([]string, error) {
 			p.pos++
 		}
 	}
+}
+
+// contains treats the argument as a literal substring, not an IAM glob.
+// Candidate values can be families of strings; only decide negation when a
+// fixed segment proves that every member contains the substring.
+func (p *celParser) contains(claim, arg string, neg bool) tri {
+	value, ok := p.cand.Claims[claim]
+	if !ok {
+		return triUnknown
+	}
+	if !glob.HasWildcard(value) {
+		if strings.Contains(value, arg) != neg {
+			return triTrue
+		}
+		return triFalse
+	}
+	// The glob engine cannot escape literal '*' or '?'. Do not reinterpret
+	// those substring characters as wildcards in a symbolic comparison.
+	if glob.HasWildcard(arg) {
+		return triUnknown
+	}
+	if neg {
+		if arg == "" {
+			return triFalse
+		}
+		for _, segment := range strings.FieldsFunc(value, func(r rune) bool { return r == '*' || r == '?' }) {
+			if strings.Contains(segment, arg) {
+				return triFalse
+			}
+		}
+		return triUnknown
+	}
+	return p.cmp(claim, "*"+arg+"*", false)
 }
 
 func (p *celParser) cmp(claim, pattern string, neg bool) tri {

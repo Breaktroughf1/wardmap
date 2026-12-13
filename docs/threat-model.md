@@ -39,9 +39,14 @@ Each candidate is a set of claims in which attacker-chosen parts are `*`. Trust 
   - Subjects are compared exactly, as Entra does.
   - Flexible-credential expressions of the form `claims['x'] matches '...'` / `eq '...'` joined by `and` are evaluated. Anything else is *needs review*.
 - **GCP:**
-  - A CEL subset is evaluated in three states: `==`, `!=`, `&&`, `||`, `!( )`, `in [...]`, `startsWith`, `endsWith`, on `assertion.*` and mapped `attribute.*`.
+  - A CEL subset is evaluated in three states: `==`, `!=`, `&&`, `||`, `!( )`, `in [...]`, `startsWith`, `endsWith`, `contains`, on `assertion.*` and mapped `attribute.*`.
+  - `contains` uses literal, case-sensitive substring matching (including the empty substring), following the [CEL string function](https://github.com/cel-expr/cel-spec/blob/master/doc/langdef.md#string-functions). Direct claim mappings also work through `google.subject`. Missing claims stay unknown. For wildcard claim families, positive checks use pattern overlap; a negated check is rejected only when a fixed segment necessarily contains the substring, otherwise it stays unknown. Literal `*` or `?` arguments on wildcard families stay unknown because the glob engine cannot represent their literal meaning.
   - Anything else is *needs review*.
   - A provider with no condition is reachable by anyone.
+
+`contains` accepts escaped quotes and backslashes. Other string escapes (for
+example `\n` and `\u0061`) remain *needs review*, since the current subset's
+lexer does not decode them. This extension leaves existing operators unchanged.
 
 The repository's custom OIDC subject template (`include_claim_keys`) is honoured.
 

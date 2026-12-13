@@ -158,6 +158,64 @@ func TestAzure(t *testing.T) {
 	}
 }
 
+func TestGCPContains(t *testing.T) {
+	cases := []struct {
+		name, value, condition string
+		want                   Verdict
+	}{
+		{"substring", "acme/api", `assertion.repository.contains('me/ap')`, Reachable},
+		{"absent substring", "acme/api", `assertion.repository.contains('web')`, NotReachable},
+		{"case sensitive", "acme/api", `assertion.repository.contains('ACME')`, NotReachable},
+		{"empty substring", "acme/api", `assertion.repository.contains('')`, Reachable},
+		{"empty value", "", `assertion.repository.contains('x')`, NotReachable},
+		{"both empty", "", `assertion.repository.contains('')`, Reachable},
+		{"unicode", "acme/café", `assertion.repository.contains('fé')`, Reachable},
+		{"escaped quote", "acme/a'pi", `assertion.repository.contains('a\'pi')`, Reachable},
+		{"escaped backslash", `acme/a\pi`, `assertion.repository.contains('a\\pi')`, Reachable},
+		{"unsupported unicode escape", "acme/api", `assertion.repository.contains('\u0061pi')`, Unknown},
+		{"unsupported newline escape", "acme/api", `assertion.repository.contains('\n')`, Unknown},
+		{"literal star", "acme/api", `assertion.repository.contains('*')`, NotReachable},
+		{"literal question mark", "acme/api", `assertion.repository.contains('?')`, NotReachable},
+		{"negated match", "acme/api", `!(assertion.repository.contains('api'))`, NotReachable},
+		{"negated miss", "acme/api", `!(assertion.repository.contains('web'))`, Reachable},
+		{"mapped attribute", "acme/api", `attribute.repository.contains('api')`, Reachable},
+		{"mapped subject", "acme/api", `google.subject.contains('api')`, Reachable},
+		{"unknown mapping", "acme/api", `attribute.other.contains('api')`, Unknown},
+		{"absent claim", "acme/api", `assertion.other.contains('api')`, Unknown},
+		{"absent claim negated", "acme/api", `!(assertion.other.contains('api'))`, Unknown},
+		{"conjunction", "acme/api", `assertion.repository == 'acme/api' && assertion.repository.contains('api')`, Reachable},
+		{"disjunction", "acme/api", `assertion.repository.contains('web') || assertion.repository.contains('api')`, Reachable},
+		{"negated conjunction", "acme/api", `!(assertion.repository.contains('api') && assertion.repository.contains('web'))`, Reachable},
+		{"negated disjunction", "acme/api", `!(assertion.repository.contains('api') || assertion.repository.contains('web'))`, NotReachable},
+		{"wildcard value", "acme/*", `assertion.repository.contains('api')`, Reachable},
+		{"wildcard fixed part", "acme/*", `assertion.repository.contains('acme/')`, Reachable},
+		{"negated fixed part", "acme/*", `!(assertion.repository.contains('acme/'))`, NotReachable},
+		{"negated wildcard uncertain", "acme/*", `!(assertion.repository.contains('api'))`, Unknown},
+		{"wildcard empty argument", "acme/*", `!(assertion.repository.contains(''))`, NotReachable},
+		{"wildcard literal argument", "acme/*", `assertion.repository.contains('*')`, Unknown},
+		{"unknown method", "acme/api", `assertion.repository.matches('api')`, Unknown},
+		{"missing argument", "acme/api", `assertion.repository.contains()`, Unknown},
+		{"nonliteral argument", "acme/api", `assertion.repository.contains(assertion.other)`, Unknown},
+		{"extra argument", "acme/api", `assertion.repository.contains('api', 'web')`, Unknown},
+		{"unclosed call", "acme/api", `assertion.repository.contains('api'`, Unknown},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			p := model.GCPProvider{
+				IssuerURI: model.GitHubIssuer, AttributeCondition: tc.condition,
+				AttributeMapping: map[string]string{
+					"attribute.repository": "assertion.repository",
+					"google.subject":       "assertion.repository",
+				},
+			}
+			c := Candidate{Claims: map[string]string{"repository": tc.value}}
+			if got := EvaluateGCP(p, c).Verdict; got != tc.want {
+				t.Fatalf("%q with repository=%q: got %v, want %v", tc.condition, tc.value, got, tc.want)
+			}
+		})
+	}
+}
+
 func TestGCP(t *testing.T) {
 	cs := Candidates(repo())
 	mapping := map[string]string{"google.subject": "assertion.sub", "attribute.repository": "assertion.repository", "attribute.ref": "assertion.ref"}
@@ -266,6 +324,8 @@ func FuzzAWSTrust(f *testing.F) {
 }
 
 func FuzzGCPCondition(f *testing.F) {
+	f.Add("assertion.repository.contains('api') && !(assertion.ref.contains('release'))")
+	f.Add("attribute.repository.contains('*')")
 	f.Add("assertion.repository == 'acme/api' && !(assertion.ref.startsWith('refs/heads/'))")
 	f.Add("attribute.repository in ['a/b', 'acme/api'] || assertion.environment != 'prod'")
 	cs := append(Candidates(repo()), ExternalCandidate())
